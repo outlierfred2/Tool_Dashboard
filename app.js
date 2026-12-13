@@ -8,8 +8,20 @@ const refresh = document.querySelector('#refresh');
 const search = document.querySelector('#search');
 const filters = [...document.querySelectorAll('.filter')];
 
+// Add additional external shortcuts here.
+const quicklinks = [
+  {
+    title: 'Code Rubric Diffs bin',
+    description: 'Google Drive',
+    kind: 'quicklink',
+    url: 'https://drive.google.com/drive/u/0/folders/1XrooaU0knnBNgDqfkCVzTJTEQ76i6NRB',
+    topics: []
+  }
+];
+
 const groups = [
   {kind: 'tool', title: 'Tools'},
+  {kind: 'quicklink', title: 'Quicklinks'},
   {kind: 'resource', title: 'Skills & templates'},
   {kind: 'other', title: 'Other repositories'}
 ];
@@ -54,10 +66,25 @@ function card(item) {
   return el;
 }
 
+function quicklinkCard(item) {
+  const el = create('a', 'quicklink-card');
+  el.href = item.url;
+  el.target = '_blank';
+  el.rel = 'noopener noreferrer';
+  const icon = create('span', 'quicklink-icon');
+  icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+  const text = create('div', 'quicklink-text');
+  text.append(create('h3', '', item.title), create('span', '', item.description));
+  const arrow = create('span', 'card-action', '↗');
+  arrow.setAttribute('aria-hidden', 'true');
+  el.append(icon, text, arrow);
+  return el;
+}
+
 function render() {
-  const catalog = makeCatalog(repos, location.hostname === 'outlierfred2.github.io' ? location.pathname : '');
+  const catalog = [...makeCatalog(repos, location.hostname === 'outlierfred2.github.io' ? location.pathname : ''), ...quicklinks];
   document.querySelector('#count-all').textContent = catalog.length;
-  for (const kind of ['tool', 'resource']) document.querySelector('#count-' + kind).textContent = catalog.filter(r => r.kind === kind).length;
+  for (const kind of ['tool', 'resource', 'quicklink']) document.querySelector('#count-' + kind).textContent = catalog.filter(r => r.kind === kind).length;
   const query = search.value.trim().toLowerCase();
   const visible = catalog.filter(r => (filter === 'all' || r.kind === filter) && (!query || [r.title, r.name, r.description, ...r.topics].join(' ').toLowerCase().includes(query)));
   sections.replaceChildren();
@@ -68,7 +95,7 @@ function render() {
     const heading = create('div', 'group-heading');
     heading.append(create('h2', '', group.title));
     const grid = create('div', 'card-grid');
-    grid.append(...items.map(card));
+    grid.append(...items.map(group.kind === 'quicklink' ? quicklinkCard : card));
     section.append(heading, grid);
     sections.append(section);
   }
