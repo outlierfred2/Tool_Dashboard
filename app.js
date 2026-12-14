@@ -16,6 +16,13 @@ const quicklinks = [
     kind: 'quicklink',
     url: 'https://drive.google.com/drive/u/0/folders/1XrooaU0knnBNgDqfkCVzTJTEQ76i6NRB',
     topics: []
+  },
+  {
+    title: 'Super Extension',
+    description: 'Chrome Web Store · Text Formatting Fixer',
+    kind: 'quicklink',
+    url: 'https://chromewebstore.google.com/detail/text-formatting-fixer/mddjidnnaeijdhpdngfjdkjilbdllbgg',
+    topics: []
   }
 ];
 
