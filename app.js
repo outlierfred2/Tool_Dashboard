@@ -115,14 +115,13 @@ async function sync() {
   busy = true;
   refresh.disabled = true;
   refresh.setAttribute('aria-busy', 'true');
-  message('Syncing…');
+  message('');
   try {
     const fresh = await fetchRepos();
     repos = fresh;
     cached = {repos: fresh, time: Date.now()};
     try { localStorage.setItem(storageKey, JSON.stringify(cached)); } catch { /* keep in memory */ }
     render();
-    message('Synced · ' + new Date(cached.time).toLocaleString([], {dateStyle:'medium', timeStyle:'short'}));
   } catch {
     message(cached ? 'Offline · Cached catalog' : 'Offline · Starter catalog (links unverified)');
   } finally {
@@ -144,8 +143,6 @@ for (const button of filters) button.addEventListener('click', () => {
 search.addEventListener('input', render);
 refresh.addEventListener('click', sync);
 render();
-if (cached && Date.now() - cached.time < cacheLifetime) {
-  message('Synced · ' + new Date(cached.time).toLocaleString([], {dateStyle:'medium', timeStyle:'short'}));
-} else {
+if (!cached || Date.now() - cached.time >= cacheLifetime) {
   sync();
 }
