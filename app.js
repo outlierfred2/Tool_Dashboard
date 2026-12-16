@@ -7,6 +7,13 @@ const statusLine = document.querySelector('#sync-status');
 const refresh = document.querySelector('#refresh');
 const search = document.querySelector('#search');
 const filters = [...document.querySelectorAll('.filter')];
+const preferences = DashboardPreferences.load();
+const quicklinkDialog = document.querySelector('#quicklink-dialog');
+const quicklinkForm = document.querySelector('#quicklink-form');
+const quicklinkTitle = document.querySelector('#quicklink-title');
+const quicklinkUrl = document.querySelector('#quicklink-url');
+const quicklinkDescription = document.querySelector('#quicklink-description');
+let editingLink = null;
 
 // Add additional external shortcuts here.
 const quicklinks = [
@@ -43,7 +50,6 @@ try {
   if (value && Array.isArray(value.repos) && Number.isFinite(value.time)) cached = value;
 } catch { /* storage unavailable */ }
 let repos = cached ? cached.repos : seed;
-let filter = 'all';
 let busy = false;
 
 function create(tag, className, content) {
@@ -85,22 +91,108 @@ function quicklinkCard(item) {
   const arrow = create('span', 'card-action', '↗');
   arrow.setAttribute('aria-hidden', 'true');
   el.append(icon, text, arrow);
-  return el;
+  const index = preferences.quicklinks.indexOf(item);
+  if (index === -1) return el;
+  const wrapper = create('div', 'quicklink-card personal-quicklink');
+  el.className = 'quicklink-anchor';
+  const actions = create('div', 'quicklink-actions');
+  const edit = quicklinkAction('Edit', item, '<path d="m13 6 5 5M4 20l5-1L20 8l-5-5L4 14z"/>', () => openQuicklinkDialog(item));
+  const remove = quicklinkAction('Remove', item, '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>', () => {
+    if (!window.confirm('Remove “' + item.title + '” from your quick links?')) return;
+    preferences.quicklinks = preferences.quicklinks.filter(link => link !== item);
+    savePreferences();
+    render();
+    document.querySelector('#add-quicklink')?.focus();
+  });
+  actions.append(edit, remove);
+  wrapper.append(el, actions);
+  return wrapper;
+}
+
+function quicklinkAction(label, item, icon, onClick) {
+  const button = create('button', 'quicklink-action');
+  button.type = 'button';
+  button.title = label + ' ' + item.title;
+  button.setAttribute('aria-label', button.title);
+  button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' + icon + '</svg>';
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function savePreferences() {
+  document.querySelector('#preferences-status').textContent = DashboardPreferences.save(preferences)
+    ? '' : 'Browser storage unavailable. Preferences will not be saved after reload.';
+}
+
+function openQuicklinkDialog(item = null) {
+  editingLink = item;
+  quicklinkForm.reset();
+  quicklinkTitle.setCustomValidity('');
+  quicklinkUrl.setCustomValidity('');
+  document.querySelector('#quicklink-dialog-title').textContent = item ? 'Edit quick link' : 'Add quick link';
+  if (item) {
+    quicklinkTitle.value = item.title;
+    quicklinkUrl.value = item.url;
+    quicklinkDescription.value = item.description;
+  }
+  quicklinkDialog.showModal();
+}
+
+quicklinkTitle.addEventListener('input', () => quicklinkTitle.setCustomValidity(''));
+quicklinkUrl.addEventListener('input', () => quicklinkUrl.setCustomValidity(''));
+document.querySelector('#quicklink-cancel').addEventListener('click', () => quicklinkDialog.close());
+quicklinkForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!quicklinkTitle.value.trim()) {
+    quicklinkTitle.setCustomValidity('Enter a name.');
+    quicklinkTitle.reportValidity();
+    return;
+  }
+  const item = DashboardPreferences.makeQuicklink({
+    title: quicklinkTitle.value,
+    url: quicklinkUrl.value,
+    description: quicklinkDescription.value
+  });
+  if (!item) {
+    quicklinkUrl.setCustomValidity('Enter a valid HTTP or HTTPS URL.');
+    quicklinkUrl.reportValidity();
+    return;
+  }
+  const index = preferences.quicklinks.indexOf(editingLink);
+  if (index === -1) preferences.quicklinks.push(item);
+  else preferences.quicklinks[index] = item;
+  savePreferences();
+  if (!matchesSearch(item, search.value.trim().toLowerCase())) search.value = '';
+  quicklinkDialog.close();
+  render();
+  document.querySelector('#add-quicklink')?.focus();
+});
+
+function matchesSearch(item, query) {
+  return !query || [item.title, item.name, item.description, item.url, ...item.topics].join(' ').toLowerCase().includes(query);
 }
 
 function render() {
-  const catalog = [...makeCatalog(repos, location.hostname === 'outlierfred2.github.io' ? location.pathname : ''), ...quicklinks];
+  const catalog = [...makeCatalog(repos, location.hostname === 'outlierfred2.github.io' ? location.pathname : ''), ...quicklinks, ...preferences.quicklinks];
   document.querySelector('#count-all').textContent = catalog.length;
   for (const kind of ['tool', 'resource', 'quicklink']) document.querySelector('#count-' + kind).textContent = catalog.filter(r => r.kind === kind).length;
   const query = search.value.trim().toLowerCase();
-  const visible = catalog.filter(r => (filter === 'all' || r.kind === filter) && (!query || [r.title, r.name, r.description, ...r.topics].join(' ').toLowerCase().includes(query)));
+  const visible = catalog.filter(r => (preferences.filter === 'all' || r.kind === preferences.filter) && matchesSearch(r, query));
   sections.replaceChildren();
   for (const group of groups) {
     const items = visible.filter(r => r.kind === group.kind);
-    if (!items.length) continue;
+    const showQuicklinkControls = group.kind === 'quicklink' && ['all', 'quicklink'].includes(preferences.filter);
+    if (!items.length && !showQuicklinkControls) continue;
     const section = create('section', 'group');
     const heading = create('div', 'group-heading');
     heading.append(create('h2', '', group.title));
+    if (showQuicklinkControls) {
+      const add = create('button', 'secondary-button', '+ Add quick link');
+      add.id = 'add-quicklink';
+      add.type = 'button';
+      add.addEventListener('click', () => openQuicklinkDialog());
+      heading.append(add);
+    }
     const grid = create('div', 'card-grid');
     grid.append(...items.map(group.kind === 'quicklink' ? quicklinkCard : card));
     section.append(heading, grid);
@@ -131,15 +223,20 @@ async function sync() {
   }
 }
 
-for (const button of filters) button.addEventListener('click', () => {
-  filter = button.dataset.filter;
+function updateFilterButtons() {
   for (const b of filters) {
-    const selected = b === button;
+    const selected = b.dataset.filter === preferences.filter;
     b.classList.toggle('active', selected);
     b.setAttribute('aria-pressed', String(selected));
   }
+}
+for (const button of filters) button.addEventListener('click', () => {
+  preferences.filter = button.dataset.filter;
+  savePreferences();
+  updateFilterButtons();
   render();
 });
+updateFilterButtons();
 search.addEventListener('input', render);
 refresh.addEventListener('click', sync);
 render();

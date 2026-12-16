@@ -8,6 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
   <script defer src="catalog.js"></script>
+  <script defer src="preferences.js"></script>
   <script defer src="app.js"></script>
   <script defer src="external-search.js"></script>
 </head>
@@ -15,7 +16,30 @@
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="./" aria-label="Tool Dashboard home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span> Tool Dashboard</a>
-      <a class="account" href="https://github.com/outlierfred2?tab=repositories" target="_blank" rel="noopener noreferrer">outlierfred2 <span aria-hidden="true">↗</span></a>
+      <div class="header-links">
+        <a class="account" href="https://github.com/outlierfred2?tab=repositories" target="_blank" rel="noopener noreferrer">outlierfred2 <span aria-hidden="true">↗</span></a>
+        <nav class="google-shortcuts" aria-label="Google shortcuts">
+          <a href="https://mail.google.com/">Gmail</a>
+          <a href="https://images.google.com/">Images</a>
+          <button class="google-apps-button" type="button" popovertarget="google-apps" aria-label="Google apps" title="Google apps">
+            <span class="google-apps-icon" aria-hidden="true"></span>
+          </button>
+          <div id="google-apps" class="google-apps" popover>
+            <a href="https://mail.google.com/">Gmail</a>
+            <a href="https://drive.google.com/">Drive</a>
+            <a href="https://calendar.google.com/">Calendar</a>
+            <a href="https://docs.google.com/">Docs</a>
+            <a href="https://sheets.google.com/">Sheets</a>
+            <a href="https://slides.google.com/">Slides</a>
+            <a href="https://meet.google.com/">Meet</a>
+            <a href="https://keep.google.com/">Keep</a>
+            <a href="https://contacts.google.com/">Contacts</a>
+            <a href="https://maps.google.com/">Maps</a>
+            <a href="https://photos.google.com/">Photos</a>
+            <a href="https://www.youtube.com/">YouTube</a>
+          </div>
+        </nav>
+      </div>
     </header>
 
     <section class="external-searches" aria-label="External searches">
@@ -49,10 +73,26 @@
         </div>
       </div>
       <div class="sync-status" id="sync-status" role="status" aria-live="polite"></div>
+      <div id="preferences-status" class="sync-status" role="status"></div>
       <div id="sections"></div>
       <p id="empty" class="empty" hidden>No matches.</p>
       <noscript><p class="empty">Enable JavaScript to load the catalog.</p></noscript>
     </section>
   </main>
+  <dialog id="quicklink-dialog" aria-labelledby="quicklink-dialog-title">
+    <form id="quicklink-form">
+      <h2 id="quicklink-dialog-title">Add quick link</h2>
+      <label for="quicklink-title">Name</label>
+      <input id="quicklink-title" type="text" required maxlength="120" autofocus>
+      <label for="quicklink-url">URL</label>
+      <input id="quicklink-url" type="url" placeholder="https://example.com" required>
+      <label for="quicklink-description">Description (optional)</label>
+      <input id="quicklink-description" type="text" maxlength="200">
+      <div class="dialog-actions">
+        <button id="quicklink-cancel" type="button" class="secondary-button">Cancel</button>
+        <button type="submit" class="primary-button">Save</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

@@ -16,10 +16,16 @@ Open `index.html` in a browser, or run `python3 -m http.server 8000` in this dir
 - The starter list includes the supplied JSON Viewer URL and locally identified repos. The two other starter tool links follow GitHub Pages conventions and aren't independently verified. GitHub's `has_pages` flag indicates Pages is enabled, not that a deployment has successfully completed.
 - If a repository needs custom categorization or wording, add an entry to `overrides` in `catalog.js` using its lowercase name.
 
+## Personal preferences
+
+- Use **+ Add quick link** in the Quicklinks section to save a link with a name, URL, and optional description. Edit or remove personal links using the controls on their cards. Built-in quick links remain available to everyone.
+- Personal quick links and the last selected filter (All, Tools, Quicklinks, or Skills & templates) are stored in browser local storage. They survive reloads and catalog refreshes but are not synced between browsers or devices.
+- Clearing this site's browser storage resets these preferences.
+
 ## Deploy to GitHub Pages
 
 Push the files to a repository named `Tool_Dashboard`. Enable Pages in repository Settings > Pages, choose Deploy from a branch, and select the default branch and root folder. No build step is needed. The expected Pages address is https://outlierfred2.github.io/Tool_Dashboard/.
 
 ## Tests
 
-Run `node --test` to test catalog classification, URL generation, self-exclusion, and pagination.
+Run `node --test` to test catalog classification, URL generation, self-exclusion, pagination, external search, and local preferences.
