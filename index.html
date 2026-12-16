@@ -11,35 +11,31 @@
   <script defer src="preferences.js"></script>
   <script defer src="app.js"></script>
   <script defer src="external-search.js"></script>
+  <script defer src="google-apps.js"></script>
 </head>
 <body>
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="./" aria-label="Tool Dashboard home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span> Tool Dashboard</a>
-      <div class="header-links">
-        <a class="account" href="https://github.com/outlierfred2?tab=repositories" target="_blank" rel="noopener noreferrer">outlierfred2 <span aria-hidden="true">↗</span></a>
-        <nav class="google-shortcuts" aria-label="Google shortcuts">
-          <a href="https://mail.google.com/">Gmail</a>
-          <a href="https://images.google.com/">Images</a>
-          <button class="google-apps-button" type="button" popovertarget="google-apps" aria-label="Google apps" title="Google apps">
-            <span class="google-apps-icon" aria-hidden="true"></span>
-          </button>
-          <div id="google-apps" class="google-apps" popover>
-            <a href="https://mail.google.com/">Gmail</a>
-            <a href="https://drive.google.com/">Drive</a>
-            <a href="https://calendar.google.com/">Calendar</a>
-            <a href="https://docs.google.com/">Docs</a>
-            <a href="https://sheets.google.com/">Sheets</a>
-            <a href="https://slides.google.com/">Slides</a>
-            <a href="https://meet.google.com/">Meet</a>
-            <a href="https://keep.google.com/">Keep</a>
-            <a href="https://contacts.google.com/">Contacts</a>
-            <a href="https://maps.google.com/">Maps</a>
-            <a href="https://photos.google.com/">Photos</a>
-            <a href="https://www.youtube.com/">YouTube</a>
+      <nav class="google-shortcuts" aria-label="Google shortcuts">
+        <a href="https://mail.google.com/">Gmail</a>
+        <a href="https://images.google.com/">Images</a>
+        <button class="google-apps-button" type="button" popovertarget="google-apps" aria-label="Google apps" title="Google apps" hidden>
+          <span class="google-apps-icon" aria-hidden="true"></span>
+        </button>
+        <div id="google-apps" class="google-apps" popover aria-labelledby="google-apps-heading">
+          <div class="google-apps-header">
+            <h2 id="google-apps-heading">Google apps</h2>
+            <button id="edit-google-apps" class="secondary-button" type="button">Reorder</button>
           </div>
-        </nav>
-      </div>
+          <p id="google-apps-instructions" class="google-apps-instructions" hidden>Drag apps to reorder, or select an app and then its new position. The first nine are favorites.</p>
+          <p id="google-apps-status" class="google-apps-instructions" role="status"></p>
+          <h3>Favorites</h3>
+          <ul id="google-apps-favorites" class="google-app-grid"></ul>
+          <h3>More apps</h3>
+          <ul id="google-apps-more" class="google-app-grid"></ul>
+        </div>
+      </nav>
     </header>
 
     <section class="external-searches" aria-label="External searches">
