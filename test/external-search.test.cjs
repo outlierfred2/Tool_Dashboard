@@ -7,8 +7,10 @@ const vm = require('node:vm');
 const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const script = fs.readFileSync(path.join(__dirname, '../external-search.js'), 'utf8');
 
-function setup() {
+function setup({blockedAttempts = []} = {}) {
   const calls = [];
+  const openedUrls = [];
+  let tabAttempts = 0;
   const forms = [...html.matchAll(/<form class="external-search" data-search-url="([^"]+)">([\s\S]*?)<\/form>/g)].map(([, searchUrl, markup]) => {
     let updateLinks;
     const input = {
@@ -24,11 +26,31 @@ function setup() {
         delete this[name];
       }
     }));
+    assert.match(markup, /<button type="button"[^>]+data-open-project-tabs disabled>/);
+    let openTabs;
+    const combinedButton = {
+      disabled: true,
+      addEventListener(name, handler) {
+        assert.equal(name, 'click');
+        openTabs = handler;
+      },
+      click() {
+        if (!this.disabled) openTabs();
+      }
+    };
+    const status = {textContent: ''};
+    const controls = {
+      input,
+      '[data-open-project-tabs]': combinedButton,
+      '.project-status': status
+    };
     let submit;
     return {
       dataset: {searchUrl},
-      querySelector: () => input,
+      querySelector: selector => controls[selector],
       querySelectorAll: () => links,
+      combinedButton,
+      status,
       get projectUrls() {
         return links.map(link => link.href);
       },
@@ -50,9 +72,26 @@ function setup() {
   });
   vm.runInNewContext(script, {
     document: {querySelectorAll: () => forms},
-    window: {location: {assign: url => calls.push(url)}}
+    window: {
+      location: {assign: url => calls.push(url)},
+      open(url, target) {
+        assert.equal(url, '');
+        assert.equal(target, '_blank');
+        if (blockedAttempts.includes(++tabAttempts)) return null;
+        const tab = {
+          opener: {},
+          location: {
+            replace(destination) {
+              assert.equal(tab.opener, null);
+              openedUrls.push(destination);
+            }
+          }
+        };
+        return tab;
+      }
+    }
   });
-  return {forms, calls};
+  return {forms, calls, openedUrls, get tabAttempts() { return tabAttempts; }};
 }
 
 test('Outlier and Corp navigate to the correct search URLs in the current tab', () => {
@@ -96,4 +135,32 @@ test('project shortcuts expose native links using each search box’s current ID
     assert.deepEqual(corp.projectUrls, [undefined, undefined]);
   }
   assert.deepEqual(calls, []);
+});
+
+test('the combined button opens Rubric in one new tab and sends the current tab to Disputes', () => {
+  const browser = setup();
+  const {forms, calls, openedUrls} = browser;
+  for (const [index, form] of forms.entries()) {
+    assert.equal(form.combinedButton.disabled, true);
+    form.combinedButton.click();
+    form.type(`project-${index}`);
+    assert.equal(form.combinedButton.disabled, false);
+    form.combinedButton.click();
+    assert.equal(form.status.textContent, '');
+  }
+  assert.equal(browser.tabAttempts, forms.length);
+  assert.deepEqual(openedUrls, forms.map(form => form.projectUrls[0]));
+  assert.deepEqual(calls, forms.map(form => form.projectUrls[1]));
+});
+
+test('a blocked Rubric tab leaves the dashboard open and clears feedback when the ID changes', () => {
+  const {forms: [outlier], calls, openedUrls} = setup({blockedAttempts: [1]});
+  outlier.type('project');
+  outlier.combinedButton.click();
+  assert.deepEqual(openedUrls, []);
+  assert.deepEqual(calls, []);
+  assert.match(outlier.status.textContent, /blocked the new Rubric tab/);
+  outlier.type('');
+  assert.equal(outlier.status.textContent, '');
+  assert.equal(outlier.combinedButton.disabled, true);
 });

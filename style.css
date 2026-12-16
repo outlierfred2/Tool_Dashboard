@@ -19,7 +19,9 @@
 .external-search-row button:hover{background:#2e49a0}
 .project-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13px;color:var(--muted)}
 .project-actions .secondary-button{text-decoration:none;line-height:normal}
-.project-actions .secondary-button:not([href]){border-color:var(--line);color:var(--muted);cursor:default}
+.project-actions a:not([href]),.project-actions button:disabled{border-color:var(--line);color:var(--muted);cursor:default;opacity:1}
+.project-status{margin:0;font-size:13px;color:var(--muted)}
+.project-status:empty{display:none}
 @media(max-width:540px){.external-searches{grid-template-columns:1fr;gap:10px;padding-top:17px}}
 
 .group-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
