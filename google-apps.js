@@ -73,7 +73,9 @@
 
     const image = document.createElement('img');
     image.alt = '';
-    image.loading = 'lazy';
+    // Start fetching while the launcher is closed without competing with page content.
+    image.loading = 'eager';
+    image.fetchPriority = 'low';
     image.draggable = false;
     image.referrerPolicy = 'no-referrer';
     image.addEventListener('load', () => {
