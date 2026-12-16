@@ -70,6 +70,8 @@ function setup(storage) {
     },
     action: label => find(query('#sections'), el => el.title === label)?.click(),
     hasAction: label => Boolean(find(query('#sections'), el => el.title === label)),
+    cardLink: (url, className) => find(query('#sections'), el =>
+      el.href === url && el.className?.split(' ').includes(className)),
     search: value => {
       query('#search').value = value;
       query('#search').events.input();
@@ -86,6 +88,26 @@ test('dashboard restores the selected filter and active button on reload', () =>
     ui = setup(storage);
     assert.equal(ui.active(), filter);
     assert.deepEqual(ui.titles(), [heading]);
+  }
+});
+
+test('tool, resource, and quicklink cards offer separate current-tab and new-tab links', () => {
+  const ui = setup(new Map());
+  ui.add();
+  ui.enter('My docs', 'https://example.com/');
+  for (const [url, label] of [
+    ['https://outlierfred2.github.io/Universal-JSON-Viewer/', 'Launch ↗'],
+    ['https://github.com/outlierfred2/SLA_skill', 'View repo ↗'],
+    ['https://example.com/', '↗']
+  ]) {
+    const card = ui.cardLink(url, 'card-link');
+    const launch = ui.cardLink(url, 'new-tab-link');
+    assert.equal(card.tag, 'a');
+    assert.equal(card.target, undefined);
+    assert.equal(launch.tag, 'a');
+    assert.equal(launch.target, '_blank');
+    assert.equal(launch.textContent, label);
+    assert.match(launch.attributes['aria-label'], /in a new tab$/);
   }
 });
 

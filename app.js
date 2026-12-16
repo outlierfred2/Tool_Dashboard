@@ -59,42 +59,54 @@ function create(tag, className, content) {
   return el;
 }
 
+function newTabLink(item, label) {
+  const link = create('a', 'card-action new-tab-link', label);
+  link.href = item.url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.title = `Open ${item.title} in a new tab`;
+  link.setAttribute('aria-label', link.title);
+  return link;
+}
+
 function card(item) {
-  const el = create(item.url ? 'a' : 'article', 'card ' + item.kind);
-  if (item.url) {
-    el.href = item.url;
-    el.target = '_blank';
-    el.rel = 'noopener noreferrer';
-    el.setAttribute('aria-label', item.title + (item.kind === 'tool' ? ' — launch app' : ' — open repository'));
-  }
+  const el = create('article', 'card ' + item.kind);
   const header = create('div', 'card-header');
   const icon = create('span', 'card-icon');
   icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' + icons[item.kind] + '</svg>';
   header.append(icon, create('span', 'type-tag', item.kind === 'tool' ? 'Web app' : item.kind === 'resource' ? 'Resource' : 'Not deployed'));
-  const title = create('h3', '', item.title);
+  const title = create('h3');
+  if (item.url) {
+    const link = create('a', 'card-link', item.title);
+    link.href = item.url;
+    link.rel = 'noreferrer';
+    title.append(link);
+  } else {
+    title.textContent = item.title;
+  }
   const desc = create('p', 'card-description', item.description);
   const bottom = create('div', 'card-bottom');
-  bottom.append(create('span', 'repo-name', item.name), create('span', 'card-action', item.kind === 'tool' ? 'Launch ↗' : item.kind === 'resource' ? 'View repo ↗' : 'No site yet'));
+  const action = item.url
+    ? newTabLink(item, item.kind === 'tool' ? 'Launch ↗' : 'View repo ↗')
+    : create('span', 'card-action', 'No site yet');
+  bottom.append(create('span', 'repo-name', item.name), action);
   el.append(header, title, desc, bottom);
   return el;
 }
 
 function quicklinkCard(item) {
-  const el = create('a', 'quicklink-card');
+  const el = create('a', 'quicklink-anchor card-link');
   el.href = item.url;
-  el.target = '_blank';
-  el.rel = 'noopener noreferrer';
+  el.rel = 'noreferrer';
   const icon = create('span', 'quicklink-icon');
   icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   const text = create('div', 'quicklink-text');
   text.append(create('h3', '', item.title), create('span', '', item.description));
-  const arrow = create('span', 'card-action', '↗');
-  arrow.setAttribute('aria-hidden', 'true');
-  el.append(icon, text, arrow);
+  el.append(icon, text);
+  const wrapper = create('div', 'quicklink-card');
+  wrapper.append(el, newTabLink(item, '↗'));
   const index = preferences.quicklinks.indexOf(item);
-  if (index === -1) return el;
-  const wrapper = create('div', 'quicklink-card personal-quicklink');
-  el.className = 'quicklink-anchor';
+  if (index === -1) return wrapper;
   const actions = create('div', 'quicklink-actions');
   const edit = quicklinkAction('Edit', item, '<path d="m13 6 5 5M4 20l5-1L20 8l-5-5L4 14z"/>', () => openQuicklinkDialog(item));
   const remove = quicklinkAction('Remove', item, '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>', () => {
@@ -105,7 +117,7 @@ function quicklinkCard(item) {
     document.querySelector('#add-quicklink')?.focus();
   });
   actions.append(edit, remove);
-  wrapper.append(el, actions);
+  wrapper.append(actions);
   return wrapper;
 }
 

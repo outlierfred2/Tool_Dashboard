@@ -43,14 +43,24 @@
         <label for="outlier-search">Outlier</label>
         <div class="external-search-row">
           <div class="search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="outlier-search" type="search" placeholder="Search Outlier..." autocomplete="off" required></div>
-          <button type="submit" aria-label="Search Outlier in a new tab">Search <span aria-hidden="true">↗</span></button>
+          <button type="submit" aria-label="Search Outlier">Search</button>
+        </div>
+        <div class="project-actions" role="group" aria-label="Outlier project actions">
+          <span>Project:</span>
+          <a class="secondary-button" data-project-url="https://app.outlier.ai/en/expert/outlieradmin/tools/audit_rubric_approval/{id}">Rubric</a>
+          <a class="secondary-button" data-project-url="https://app.outlier.ai/en/expert/outlieradmin/tools/qc_audit_disputes/{id}">Disputes</a>
         </div>
       </form>
       <form class="external-search" data-search-url="https://dashboard.scale.com/corp/genai-ops-hub/search/">
         <label for="corp-search">Corp</label>
         <div class="external-search-row">
           <div class="search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="corp-search" type="search" placeholder="Search Corp..." autocomplete="off" required></div>
-          <button type="submit" aria-label="Search Corp in a new tab">Search <span aria-hidden="true">↗</span></button>
+          <button type="submit" aria-label="Search Corp">Search</button>
+        </div>
+        <div class="project-actions" role="group" aria-label="Corp project actions">
+          <span>Project:</span>
+          <a class="secondary-button" data-project-url="https://dashboard.scale.com/corp/genai-ops-hub/projects/{id}/quality/audit-hub/audit-rubric">Rubric</a>
+          <a class="secondary-button" data-project-url="https://dashboard.scale.com/corp/genai-ops-hub/projects/{id}/quality/data-quality/qc-metrics?view=disputes">Disputes</a>
         </div>
       </form>
     </section>
