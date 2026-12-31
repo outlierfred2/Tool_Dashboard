@@ -39,6 +39,13 @@
     </header>
 
     <section class="external-searches" aria-label="External searches">
+      <form class="external-search google-search" action="https://www.google.com/search" method="get" role="search" aria-label="Google">
+        <label for="google-search">Google</label>
+        <div class="external-search-row">
+          <div class="search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="google-search" name="q" type="search" placeholder="Search Google..." autocomplete="off" autofocus required></div>
+          <button type="submit" aria-label="Search Google">Search</button>
+        </div>
+      </form>
       <form class="external-search" data-search-url="https://app.outlier.ai/en/expert/outlieradmin/tools/lookup/">
         <label for="outlier-search">Outlier</label>
         <div class="external-search-row">

@@ -11,6 +11,9 @@
 
 .external-searches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-top:24px}
 .external-search{min-width:0;display:grid;gap:7px;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.google-search {
+  grid-column: 1 / -1;
+}
 .external-search>label{font-size:14px;font-weight:700}
 .external-search-row{display:flex;gap:8px;min-width:0;align-items:center}
 .external-search .search{flex:1;min-width:0}

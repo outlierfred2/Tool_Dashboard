@@ -1,6 +1,6 @@
 'use strict';
 
-for (const form of document.querySelectorAll('.external-search')) {
+for (const form of document.querySelectorAll('.external-search[data-search-url]')) {
   const input = form.querySelector('input');
   const projectLinks = form.querySelectorAll('[data-project-url]');
   const [rubricLink, disputesLink] = projectLinks;
