@@ -57,8 +57,9 @@
 }
 
 .google-search {
-  flex: 0 1 275px;
+  flex: 1;
   min-width: 0;
+  max-width: 550px;
   height: 34px;
   gap: 7px;
   margin-inline-start: clamp(0px, 4vw, 64px);
@@ -101,6 +102,7 @@
   .google-search {
     order: 1;
     flex-basis: 100%;
+    max-width: none;
     margin-inline-start: 0;
   }
 }
