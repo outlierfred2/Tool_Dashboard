@@ -11,9 +11,6 @@
 
 .external-searches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-top:24px}
 .external-search{min-width:0;display:grid;gap:7px;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
-.google-search {
-  grid-column: 1 / -1;
-}
 .external-search>label{font-size:14px;font-weight:700}
 .external-search-row{display:flex;gap:8px;min-width:0;align-items:center}
 .external-search .search{flex:1;min-width:0}
@@ -57,6 +54,55 @@
 .topbar {
   flex-wrap: wrap;
   gap: 12px 20px;
+}
+
+.google-search {
+  flex: 0 1 275px;
+  min-width: 0;
+  height: 34px;
+  gap: 7px;
+  margin-inline-start: clamp(0px, 4vw, 64px);
+  padding: 0 4px 0 10px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.google-search:focus-within {
+  border-color: #687fc8;
+  outline: 0;
+  background: var(--paper);
+}
+
+.google-search input {
+  width: 100%;
+}
+
+.google-search button {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.google-search button:hover {
+  background: #e0e8ff;
+}
+
+@media (max-width: 700px) {
+  .topbar {
+    column-gap: 8px;
+  }
+
+  .google-search {
+    order: 1;
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
 }
 
 .google-shortcuts {
